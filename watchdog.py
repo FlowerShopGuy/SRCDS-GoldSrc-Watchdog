@@ -12,6 +12,31 @@ def load_config():
     with open('config.json', 'r') as f:
         return json.load(f)
 
+def send_telegram_alert(telegram_cfg, message):
+    """Sends a notification message to Telegram chat/group"""
+    if not telegram_cfg or not telegram_cfg.get('enabled', False):
+        return
+
+    bot_token = telegram_cfg.get('bot_token')
+    chat_id = telegram_cfg.get('chat_id')
+
+    if not bot_token or not chat_id or bot_token == "YOUR_TELEGRAM_BOT_TOKEN":
+        return
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": message,
+        "parse_mode": "HTML"
+    }
+
+    try:
+        resp = requests.post(url, json=payload, timeout=10)
+        if resp.status_code != 200:
+            print(f"[Telegram Error] Failed to send message: {resp.status_code} - {resp.text}")
+    except Exception as e:
+        print(f"[Telegram Error] Network error sending alert: {e}")
+
 def restart_server(server, reason="CRASH", first_signal="kill"):
     """Performs power action on the server via Pterodactyl API"""
     url = f"{server['ptero_url']}/api/client/servers/{server['server_id']}/power"
@@ -78,6 +103,7 @@ def check_steam_update(app_id, current_version):
 def main():
     config = load_config()
     global_cfg = config['global']
+    telegram_cfg = config.get('telegram', {})
     
     failures = {s['server_id']: 0 for s in config.get('servers', [])}
     last_restart = {s['server_id']: 0 for s in config.get('servers', [])}
@@ -89,6 +115,8 @@ def main():
     while True:
         try:
             config = load_config()
+            global_cfg = config.get('global', global_cfg)
+            telegram_cfg = config.get('telegram', {})
         except Exception as e:
             pass
 
@@ -123,6 +151,14 @@ def main():
                     needs_update, valve_version = check_steam_update(server['app_id'], info.version)
                     if needs_update:
                         print(f"[{server['name']}] UPDATE AVAILABLE! Server version: {info.version} | Valve version: {valve_version}")
+                        msg = (
+                            f"🔄 <b>Server Update Available!</b>\n"
+                            f"Server: <b>{server['name']}</b> ({server['ip']}:{server['port']})\n"
+                            f"Current Version: <code>{info.version}</code>\n"
+                            f"Latest Steam Version: <code>{valve_version}</code>\n"
+                            f"Action: Restarting to apply update..."
+                        )
+                        send_telegram_alert(telegram_cfg, msg)
                         if restart_server(server, reason="UPDATE", first_signal="kill"):
                             last_restart[sid] = time.time()
                     else:
@@ -134,6 +170,13 @@ def main():
                 
                 if failures[sid] >= global_cfg['max_failures']:
                     print(f"[{server['name']}] CRITICAL FAILURE! Server hung. Initiating hard restart...")
+                    msg = (
+                        f"🚨 <b>Server Crash Detected!</b>\n"
+                        f"Server: <b>{server['name']}</b> ({server['ip']}:{server['port']})\n"
+                        f"Reason: Server not responding to A2S queries ({failures[sid]}/{global_cfg['max_failures']})\n"
+                        f"Action: Hard restart initiated (KILL & START)..."
+                    )
+                    send_telegram_alert(telegram_cfg, msg)
                     if restart_server(server, reason="CRASH"):
                         failures[sid] = 0
                         last_restart[sid] = time.time()

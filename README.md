@@ -22,6 +22,11 @@ The script dynamically reloads this file every cycle. You can add, remove, or tu
     "check_updates": true,
     "update_check_cycles": 10
   },
+  "telegram": {
+    "enabled": true,
+    "bot_token": "123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ",
+    "chat_id": "-1001234567890"
+  },
   "servers": [
     {
       "name": "Garry's Mod TTT Server",
@@ -55,6 +60,11 @@ The script dynamically reloads this file every cycle. You can add, remove, or tu
 * **`startup_grace_period_seconds`** *(integer)*: A "hands-off" countdown applied right after sending a boot command. Gives games room to pull Workshop content, mount maps, or parse heavy files without being killed during startup.
 * **`check_updates`** *(boolean)*: Toggle to universally enable (`true`) or disable (`false`) Steam master version validation.
 * **`update_check_cycles`** *(integer)*: Number of cycles (where 1 cycle = `check_interval_seconds`) to wait before polling the Steam API for updates. For example, if `check_interval_seconds` is `60` and `update_check_cycles` is `10`, the script checks for updates every 10 minutes. This prevents Steam API rate limiting.
+
+#### Telegram Notifications (`telegram`)
+* **`enabled`** *(boolean)*: Enable (`true`) or disable (`false`) push notifications to Telegram.
+* **`bot_token`** *(string)*: Bot API token obtained from [@BotFather](https://t.me/BotFather).
+* **`chat_id`** *(string/integer)*: Destination user, group, or channel ID (for channels/supergroups starts with `-100...`).
 
 #### Per-Server Settings (`servers`)
 * **`name`** *(string)*: Identifier used solely for log output readability.

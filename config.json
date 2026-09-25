@@ -7,6 +7,11 @@
     "check_updates": true,
     "update_check_cycles": 10
   },
+  "telegram": {
+    "enabled": false,
+    "bot_token": "YOUR_TELEGRAM_BOT_TOKEN",
+    "chat_id": "YOUR_CHAT_OR_GROUP_ID"
+  },
   "servers": [
     {
       "name": "Garry's Mod TTT Server",
