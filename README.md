@@ -60,6 +60,7 @@ The script dynamically reloads this file every cycle. You can add, remove, or tu
 * **`startup_grace_period_seconds`** *(integer)*: A "hands-off" countdown applied right after sending a boot command. Gives games room to pull Workshop content, mount maps, or parse heavy files without being killed during startup.
 * **`check_updates`** *(boolean)*: Toggle to universally enable (`true`) or disable (`false`) Steam master version validation.
 * **`update_check_cycles`** *(integer)*: Number of cycles (where 1 cycle = `check_interval_seconds`) to wait before polling the Steam API for updates. For example, if `check_interval_seconds` is `60` and `update_check_cycles` is `10`, the script checks for updates every 10 minutes. This prevents Steam API rate limiting.
+* **`changelog_max_age_hours`** *(integer, optional)*: Maximum age in hours (default `72`) for fetching the latest Steam patch notes into Telegram update alerts. Prevents attaching old announcements on silent hotfixes.
 
 #### Telegram Notifications (`telegram`)
 * **`enabled`** *(boolean)*: Enable (`true`) or disable (`false`) push notifications to Telegram.
@@ -73,6 +74,7 @@ The script dynamically reloads this file every cycle. You can add, remove, or tu
 * **`server_id`** *(string)*: **Crucial:** The shorthand 8-character hash identifier assigned by Pterodactyl (found inside your browser's address bar when managing that server). Or in your server panel (**Settings -> Debug Information ->  Server ID**).
 * **`api_key`** *(string)*: Client API key generated inside the profile dashboard (*Account -> API Credentials*) of the user account managing the targets.
 * **`app_id`** *(integer)*: The exact Steam application ID (e.g., `4000` for Garry's Mod, `17525` for Synergy, `90` for CS 1.6). Required for update tracking.
+* **`news_app_id`** *(integer, optional)*: Overrides which Steam AppID is queried for Steam patch notes in Telegram alerts (useful for shared dedicated server AppIDs like `90`, e.g. `10` for CS 1.6).
 * **`check_updates`** *(boolean, optional)*: Overrides the global setting. Set to `false` if you want a specific instance to skip version validations while others continue updating.
 
 ---
